@@ -177,6 +177,16 @@ entries:
   openreplay:
   - apiVersion: v2
     appVersion: v1.28.0
+    created: "2026-12-04T16:42:20.183612376Z"
+    description: A Helm chart for Kubernetes
+    digest: aca9499698c02ea64a4f28a59c65407d86e9116562dd30e56a2ce949d9b3e917
+    name: openreplay
+    type: application
+    urls:
+    - https://github.com/zeroflucs-given/helm-charts/releases/download/openreplay-0.2.3/openreplay-0.2.3.tgz
+    version: 0.2.3
+  - apiVersion: v2
+    appVersion: v1.28.0
     created: "2026-11-25T12:45:51.691281098Z"
     description: A Helm chart for Kubernetes
     digest: ae0e78c1d7ab9a5bfdc5002a4bd00aa508b9d4992f05099ccb0c3d5a293aa982
@@ -545,4 +555,4 @@ entries:
     urls:
     - https://github.com/zeroflucs-given/helm-charts/releases/download/superset-operator-26.3.0/superset-operator-26.3.0.tgz
     version: 26.3.0
-generated: "2026-11-25T12:45:51.924425558Z"
+generated: "2026-12-04T16:42:20.183684263Z"
