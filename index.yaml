@@ -177,6 +177,16 @@ entries:
   openreplay:
   - apiVersion: v2
     appVersion: v1.28.0
+    created: "2026-12-05T15:42:42.610462278Z"
+    description: A Helm chart for Kubernetes
+    digest: 273d33c84dcd31014693faafd60a68b150eec94951fc573e2522663c561b75e7
+    name: openreplay
+    type: application
+    urls:
+    - https://github.com/zeroflucs-given/helm-charts/releases/download/openreplay-0.2.4/openreplay-0.2.4.tgz
+    version: 0.2.4
+  - apiVersion: v2
+    appVersion: v1.28.0
     created: "2026-12-04T16:42:20.183612376Z"
     description: A Helm chart for Kubernetes
     digest: aca9499698c02ea64a4f28a59c65407d86e9116562dd30e56a2ce949d9b3e917
@@ -226,6 +236,41 @@ entries:
     - https://github.com/zeroflucs-given/helm-charts/releases/download/openreplay-0.1.0/openreplay-0.1.0.tgz
     version: 0.1.0
   openreplay-databases:
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-05T15:42:42.788866714Z"
+    dependencies:
+    - condition: minio.enabled
+      name: minio
+      repository: file://charts/minio
+      version: 3.7.14
+    - condition: kafka.enabled
+      name: kafka
+      repository: file://charts/kafka
+      version: 11.8.6
+    - condition: clickhouse.enabled
+      name: clickhouse
+      repository: file://charts/clickhouse
+      version: 0.1.0
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: file://charts/postgresql
+      version: 9.8.2
+    - condition: redis.enabled
+      name: redis
+      repository: file://charts/redis
+      version: 12.10.1
+    - condition: vault.enabled
+      name: vault
+      repository: file://charts/vault
+      version: 0.22.1
+    description: A Helm chart for Kubernetes
+    digest: 911e6f0e045eb2e5c261c889f352ce80ba9d2fbd7bf66df8b7795ad8ac7c353e
+    name: openreplay-databases
+    type: application
+    urls:
+    - https://github.com/zeroflucs-given/helm-charts/releases/download/openreplay-databases-0.2.3/openreplay-databases-0.2.3.tgz
+    version: 0.2.3
   - apiVersion: v2
     appVersion: 1.16.0
     created: "2026-11-25T12:45:51.924389976Z"
@@ -555,4 +600,4 @@ entries:
     urls:
     - https://github.com/zeroflucs-given/helm-charts/releases/download/superset-operator-26.3.0/superset-operator-26.3.0.tgz
     version: 26.3.0
-generated: "2026-12-04T16:42:20.183684263Z"
+generated: "2026-12-05T15:42:42.788943799Z"
