@@ -1,0 +1,15 @@
+Subject: Fail ClickHouse init migration on SQL errors
+
+diff --git a/charts/openreplay/files/clickhouse.sh b/charts/openreplay/files/clickhouse.sh
+index 72bb88d..652f9d7 100644
+--- a/charts/openreplay/files/clickhouse.sh
++++ b/charts/openreplay/files/clickhouse.sh
+@@ -87,7 +87,7 @@ function init() {
+     echo "Initializing clickhouse"
+     for file in $(ls "${clickhousedir}"/create/*.sql); do
+         echo "Injecting $file"
+-        $ch_client --multiquery < "$file" || true
++        $ch_client --multiquery < "$file" || { echo "FAILED at $file"; exit 1; }
+     done
+ }
+ 

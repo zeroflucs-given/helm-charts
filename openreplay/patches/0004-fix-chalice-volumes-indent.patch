@@ -1,0 +1,15 @@
+Subject: Fix chalice persistence.volumes YAML indent (ZFPLAT-280)
+
+diff --git a/charts/openreplay/charts/chalice/templates/deployment.yaml b/charts/openreplay/charts/chalice/templates/deployment.yaml
+index 62ea88d..65a4eed 100644
+--- a/charts/openreplay/charts/chalice/templates/deployment.yaml
++++ b/charts/openreplay/charts/chalice/templates/deployment.yaml
+@@ -188,7 +188,7 @@ spec:
+         persistentVolumeClaim:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- with .Values.persistence.volumes  }}
+-        {{- toYaml . | nindent 8 }}
++        {{- toYaml . | nindent 6 }}
+       {{- end }}
+       {{- end }}
+       {{- with .Values.nodeSelector }}

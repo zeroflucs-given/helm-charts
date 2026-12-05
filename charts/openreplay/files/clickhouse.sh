@@ -1,16 +1,16 @@
 #!/bin/bash
 
-set -ex
+set -e
 
 clickhousedir=/opt/openreplay/openreplay/scripts/schema/db/init_dbs/clickhouse
 
-[[ "${CH_PASSWORD}" == "" ]] || {
-  CH_PASSWORD="--password $CH_PASSWORD"
-}
+if [[ -z "${CLICKHOUSE_PASSWORD:-}" && -n "${CH_PASSWORD:-}" ]]; then
+  export CLICKHOUSE_PASSWORD="$CH_PASSWORD"
+fi
 
 [[ "${CH_USE_TLS}" == "true" ]] && CH_TLS_FLAGS="--secure --accept-invalid-certificate" || CH_TLS_FLAGS=""
 
-ch_client="clickhouse-client -h ${CH_HOST} --port ${CH_PORT} --user ${CH_USERNAME} ${CH_PASSWORD} ${CH_TLS_FLAGS}"
+ch_client="clickhouse-client -h ${CH_HOST} --port ${CH_PORT} --user ${CH_USERNAME} ${CH_TLS_FLAGS}"
 
 function run_numbered_migration() {
     local version=$1
@@ -87,7 +87,7 @@ function init() {
     echo "Initializing clickhouse"
     for file in $(ls "${clickhousedir}"/create/*.sql); do
         echo "Injecting $file"
-        $ch_client --multiquery < "$file" || true
+        $ch_client --multiquery < "$file" || { echo "FAILED at $file"; exit 1; }
     done
 }
 

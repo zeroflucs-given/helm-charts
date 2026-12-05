@@ -95,7 +95,6 @@ spec:
           - -c
         args:
           - |
-            set -x
             echo "[info] Offline migration: copying schema files from migration image"
             mkdir -p /opt/openreplay/openreplay
             cp -rf /work/scripts /opt/openreplay/openreplay/
@@ -153,7 +152,6 @@ spec:
           - -c
         args:
           - |
-            set -x
             mkdir -p /opt/openreplay/openreplay && cd /opt/openreplay/openreplay
 
             # Check if offline migration scripts are already available (from migration image or mounted)
@@ -301,7 +299,18 @@ spec:
           - |
             lowVersion=16.4
             highVersion=18
-            pg_version=`psql -c "SHOW server_version;" -t | tr -d ' '`
+            pg_version=""
+            for i in $(seq 1 60); do
+              if pg_version=$(psql -c "SHOW server_version;" -t 2>/dev/null | tr -d '[:space:]') && [ -n "$pg_version" ]; then
+                break
+              fi
+              echo "[info] postgresql SQL probe failed (attempt $i/60); retrying in 5 seconds"
+              sleep 5
+            done
+            if [ -z "$pg_version" ]; then
+              echo "[error] postgresql SQL probe failed after 60 attempts. Exiting."
+              exit 100
+            fi
             echo $pg_version |\
               awk -v pg_version=$pg_version -v low="$lowVersion" -v high="$highVersion" -F. '{
                 split(low, lowArr, ".");
@@ -343,7 +352,7 @@ spec:
             value: "{{.Values.global.clickhouse.service.webPort}}"
           - name: CH_USERNAME
             value: "{{.Values.global.clickhouse.username}}"
-          - name: CH_PASSWORD
+          - name: CLICKHOUSE_PASSWORD
             valueFrom:
               secretKeyRef: {{- include "openreplay.secrets" (dict "key" "clickhouse-password" "ctx" .) | nindent 16 }}
           - name: CH_USE_TLS
@@ -355,13 +364,20 @@ spec:
           - |
             lowVersion=26.1
             highVersion=27
-            [[ "${CH_PASSWORD}" != "" ]] && {
-              CH_PASSWORD="--password $CH_PASSWORD"
-            }
             [[ "${CH_USE_TLS}" == "true" ]] && CH_TLS_FLAGS="--secure --accept-invalid-certificate" || CH_TLS_FLAGS=""
-            ch_client=`echo clickhouse-client -h ${CH_HOST} --user ${CH_USERNAME} ${CH_PASSWORD} --port ${CH_PORT} ${CH_TLS_FLAGS}`
-            echo $ch_client
-            ch_version=`$ch_client -q "SELECT version()"`
+            ch_client="clickhouse-client -h ${CH_HOST} --user ${CH_USERNAME} --port ${CH_PORT} ${CH_TLS_FLAGS}"
+            ch_version=""
+            for i in $(seq 1 60); do
+              if ch_version=$($ch_client -q "SELECT version()" 2>/dev/null | tr -d '[:space:]') && [ -n "$ch_version" ]; then
+                break
+              fi
+              echo "[info] clickhouse SQL probe failed (attempt $i/60); retrying in 5 seconds"
+              sleep 5
+            done
+            if [ -z "$ch_version" ]; then
+              echo "[error] clickhouse SQL probe failed after 60 attempts. Exiting."
+              exit 100
+            fi
             echo $ch_version |\
             awk -v low="$lowVersion" -v high="$highVersion" '{split($1, ver, ".");
               split(low, lowArr, ".");
@@ -664,7 +680,7 @@ spec:
             value: "{{.Values.global.clickhouse.service.webPort}}"
           - name: CH_USERNAME
             value: "{{.Values.global.clickhouse.username}}"
-          - name: CH_PASSWORD
+          - name: CLICKHOUSE_PASSWORD
             valueFrom:
               secretKeyRef: {{- include "openreplay.secrets" (dict "key" "clickhouse-password" "ctx" .) | nindent 16 }}
           - name: CH_USE_TLS

@@ -1,0 +1,24 @@
+Subject: Fix clickhouse and minio versions in openreplay-databases Chart.yaml
+
+diff --git a/charts/openreplay-databases/Chart.yaml b/charts/openreplay-databases/Chart.yaml
+index 0776a76..72c666d 100644
+--- a/charts/openreplay-databases/Chart.yaml
++++ b/charts/openreplay-databases/Chart.yaml
+@@ -26,7 +26,7 @@ appVersion: "1.16.0"
+ dependencies:
+   - name: minio
+     repository: file://charts/minio
+-    version: 3.7.4
++    version: 3.7.14
+     condition: minio.enabled
+   - name: kafka
+     repository: file://charts/kafka
+@@ -34,7 +34,7 @@ dependencies:
+     condition: kafka.enabled
+   - name: clickhouse
+     repository: file://charts/clickhouse
+-    version: 1.16.0
++    version: 0.1.0
+     condition: clickhouse.enabled
+   - name: postgresql
+     repository: file://charts/postgresql

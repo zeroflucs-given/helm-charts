@@ -1,0 +1,51 @@
+Subject: Use clickhouse.fullname helper and default fullnameOverride
+
+diff --git a/charts/openreplay-databases/charts/clickhouse/templates/cron.yaml b/charts/openreplay-databases/charts/clickhouse/templates/cron.yaml
+index f7895d1..6b84a4a 100644
+--- a/charts/openreplay-databases/charts/clickhouse/templates/cron.yaml
++++ b/charts/openreplay-databases/charts/clickhouse/templates/cron.yaml
+@@ -44,15 +44,15 @@ spec:
+               - |
+                 set -x
+                 BACKUP_NAME=openreplay_clickhouse_backup$(date -u +%Y-%m-%dT%H-%M-%S)
+-                curl -XPOST http://clickhouse-openreplay-clickhouse:7171/backup/create?name=$BACKUP_NAME
++                curl -XPOST http://{{ include "clickhouse.fullname" . }}:7171/backup/create?name=$BACKUP_NAME
+                 sleep 10
+                 # Upload backup
+-                # curl -XPOST http://clickhouse-openreplay-clickhouse:7171/backup/upload/$BACKUP_NAME
++                # curl -XPOST http://{{ include "clickhouse.fullname" . }}:7171/backup/upload/$BACKUP_NAME
+ 
+                 # Get the backup status
+                 echo "Backup Status:"
+-                curl http://clickhouse-openreplay-clickhouse:7171/backup/status?name=$BACKUP_NAME
++                curl http://{{ include "clickhouse.fullname" . }}:7171/backup/status?name=$BACKUP_NAME
+                 # List active backups
+                 echo "Active backup in machine"
+-                curl http://clickhouse-openreplay-clickhouse:7171/backup/list
++                curl http://{{ include "clickhouse.fullname" . }}:7171/backup/list
+           restartPolicy: Never
+diff --git a/charts/openreplay-databases/charts/clickhouse/templates/service.yaml b/charts/openreplay-databases/charts/clickhouse/templates/service.yaml
+index cce1e82..0d1d848 100644
+--- a/charts/openreplay-databases/charts/clickhouse/templates/service.yaml
++++ b/charts/openreplay-databases/charts/clickhouse/templates/service.yaml
+@@ -1,7 +1,7 @@
+ apiVersion: v1
+ kind: Service
+ metadata:
+-  name: clickhouse-openreplay-clickhouse
++  name: {{ include "clickhouse.fullname" . }}
+   labels:
+     {{- include "clickhouse.labels" . | nindent 4 }}
+ spec:
+diff --git a/charts/openreplay-databases/values.yaml b/charts/openreplay-databases/values.yaml
+index e0b57c9..2a6b5e5 100644
+--- a/charts/openreplay-databases/values.yaml
++++ b/charts/openreplay-databases/values.yaml
+@@ -231,6 +231,7 @@ clickhouse:
+   image:
+     tag: "26.8-alpine"
+   enabled: false
++  fullnameOverride: "clickhouse-databases-clickhouse"
+ 
+ # For enterpriseEdition Only
+ vault:

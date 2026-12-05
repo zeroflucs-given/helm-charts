@@ -1,0 +1,104 @@
+fromVersion: "v1.28.0"
+
+postgresql: &postgres
+  postgresqlHost: "postgresql.db.svc.cluster.local"
+  postgresqlPort: "5432"
+  postgresqlUser: "postgres"
+  postgresqlPassword: "dummy-postgres-password"
+  postgresqlDatabase: "postgres"
+
+connector: &connector
+  enabled: false
+
+vault:
+  enabled: false
+
+clickhouse: &clickhouse
+  enabled: true
+  chHost: "clickhouse-databases-clickhouse.db.svc.cluster.local"
+  username: default
+  password: ""
+  existingSecret: openreplay-clickhouse
+  existingSecretPasswordKey: password
+  use_tls: false
+  service:
+    webPort: 8123
+    dataPort: 9000
+
+quickwit: &quickwit
+
+kafka: &kafka
+  enabled: false
+  kafkaHost: "kafka.db.svc.cluster.local"
+  zookeeperHost: "databases-zookeeper.db.svc.cluster.local"
+  zookeeperNonTLSPort: 2181
+  kafkaPort: "9092"
+  kafkaUseSsl: "false"
+  replicationFactor: "2"
+
+redis: &redis
+  enabled: true
+  redisHost: "redis-master.db.svc.cluster.local"
+  redisPort: "6379"
+
+minio:
+  enabled: false
+
+ingress-nginx: &ingress-nginx
+  controller:
+    ingressClass:
+      name: openreplay
+      create: true
+      setAsDefaultIngress: false
+    ingressClassResource:
+      name: openreplay
+    service:
+      ports:
+        http: 80
+        https: 443
+
+global:
+  quickwit: *quickwit
+  ingress: *ingress-nginx
+  postgresql: *postgres
+  kafka: *kafka
+  redis: *redis
+  clickhouse: *clickhouse
+  connector: *connector
+  openReplayContainerRegistry: "public.ecr.aws/p1t3u8a3"
+  pvcRWXName: "openreplay-shared"
+  domainName: "openreplay.example.com"
+  assistKey: "dummy-assist-key"
+  assistJWTSecret: "dummy-assist-jwt-secret"
+  jwtSecret: "dummy-jwt-secret"
+  jwtSpotSecret: "dummy-jwt-spot-secret"
+  tokenSecret: "dummy-token-secret"
+  jwtRefreshSecret: "dummy-jwt-refresh-secret"
+  jwtSpotRefreshSecret: "dummy-jwt-spot-refresh-secret"
+  jwtMcpSecret: "dummy-jwt-mcp-secret"
+  enterpriseEditionLicense: ""
+  license:
+    existingSecret: "license-key"
+    existingSecretKey: "or-license-key"
+  s3:
+    region: "us-east-1"
+    endpoint: ""
+    assetsBucket: "example-openreplay-assets"
+    recordingsBucket: "example-openreplay-mobs"
+    sourcemapsBucket: "example-openreplay-sourcemaps"
+    spotsBucket: "example-openreplay-spots"
+    assistRecordsBucket: "example-openreplay-records"
+    vaultBucket: "example-openreplay-vault"
+    replayExporterBucket: "example-openreplay-exports"
+    accessKey: ""
+    secretKey: ""
+  email:
+    emailHost: ""
+    emailPort: "587"
+    emailUser: ""
+    emailPassword: ""
+    emailUseTls: "true"
+    emailUseSsl: "false"
+    emailSslKey: ""
+    emailSslCert: ""
+    emailFrom: "OpenReplay"

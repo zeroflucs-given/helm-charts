@@ -1,0 +1,28 @@
+Subject: Leave S3_HOST empty in alerts and api-crons without an S3 endpoint
+
+diff --git a/charts/openreplay/charts/alerts/templates/deployment.yaml b/charts/openreplay/charts/alerts/templates/deployment.yaml
+index 962f487..195c1af 100644
+--- a/charts/openreplay/charts/alerts/templates/deployment.yaml
++++ b/charts/openreplay/charts/alerts/templates/deployment.yaml
+@@ -71,7 +71,7 @@ spec:
+             - name: SITE_URL
+               value: '{{- include "openreplay.domainURL" . -}}'
+             - name: S3_HOST
+-              value: '{{- include "openreplay.s3Endpoint" . }}'
++              value: {{ if .Values.global.s3.endpoint }}{{ include "openreplay.s3Endpoint" . }}{{ end }}
+             - name: S3_KEY
+               valueFrom:
+                 secretKeyRef: {{- include "openreplay.secrets" (dict "key" "access-key" "ctx" .) | nindent 18 }}
+diff --git a/charts/openreplay/charts/utilities/templates/api-crons.yaml b/charts/openreplay/charts/utilities/templates/api-crons.yaml
+index 426c671..f8190c3 100644
+--- a/charts/openreplay/charts/utilities/templates/api-crons.yaml
++++ b/charts/openreplay/charts/utilities/templates/api-crons.yaml
+@@ -73,7 +73,7 @@ spec:
+               - name: SITE_URL
+                 value: '{{- include "openreplay.domainURL" . }}'
+               - name: S3_HOST
+-                value: '{{- include "openreplay.s3Endpoint" . }}'
++                value: {{ if .Values.global.s3.endpoint }}{{ include "openreplay.s3Endpoint" . }}{{ end }}
+               - name: S3_KEY
+                 valueFrom:
+                   secretKeyRef: {{- include "openreplay.secrets" (dict "key" "access-key" "ctx" .) | nindent 20 }}

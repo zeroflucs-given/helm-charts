@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -ex
+set -e
 
 pgdir=/opt/openreplay/openreplay/scripts/schema/db/init_dbs/postgresql
 

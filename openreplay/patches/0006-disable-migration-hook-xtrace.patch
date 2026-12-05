@@ -1,0 +1,57 @@
+Subject: Disable shell xtrace in migration hooks to avoid credential leaks
+
+diff --git a/charts/openreplay/files/clickhouse.sh b/charts/openreplay/files/clickhouse.sh
+index 652eb1e..2beada0 100644
+--- a/charts/openreplay/files/clickhouse.sh
++++ b/charts/openreplay/files/clickhouse.sh
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ 
+-set -ex
++set -e
+ 
+ clickhousedir=/opt/openreplay/openreplay/scripts/schema/db/init_dbs/clickhouse
+ 
+diff --git a/charts/openreplay/files/dbops.sh b/charts/openreplay/files/dbops.sh
+index c936e97..bfbcaa1 100644
+--- a/charts/openreplay/files/dbops.sh
++++ b/charts/openreplay/files/dbops.sh
+@@ -1,6 +1,5 @@
+ #!/bin/bash
+ 
+-set -x
+ cd $(dirname $0)
+ 
+ is_migrate=$1
+diff --git a/charts/openreplay/files/postgresql.sh b/charts/openreplay/files/postgresql.sh
+index 1966cc6..a3b6588 100644
+--- a/charts/openreplay/files/postgresql.sh
++++ b/charts/openreplay/files/postgresql.sh
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+ 
+-set -ex
++set -e
+ 
+ pgdir=/opt/openreplay/openreplay/scripts/schema/db/init_dbs/postgresql
+ 
+diff --git a/charts/openreplay/templates/job.yaml b/charts/openreplay/templates/job.yaml
+index a33f9bb..6c33d5c 100644
+--- a/charts/openreplay/templates/job.yaml
++++ b/charts/openreplay/templates/job.yaml
+@@ -95,7 +95,6 @@ spec:
+           - -c
+         args:
+           - |
+-            set -x
+             echo "[info] Offline migration: copying schema files from migration image"
+             mkdir -p /opt/openreplay/openreplay
+             cp -rf /work/scripts /opt/openreplay/openreplay/
+@@ -153,7 +152,6 @@ spec:
+           - -c
+         args:
+           - |
+-            set -x
+             mkdir -p /opt/openreplay/openreplay && cd /opt/openreplay/openreplay
+ 
+             # Check if offline migration scripts are already available (from migration image or mounted)
