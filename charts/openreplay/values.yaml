@@ -1,6 +1,7 @@
 migrationJob:
   podAnnotations:
     linkerd.io/inject: disabled
+  podSecurityContext: {}
   # Applied to every container of the databases-migrate Job (needed when the
   # namespace has a ResourceQuota on requests/limits).
   resources: {}

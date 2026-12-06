@@ -9,6 +9,7 @@ env: {}
 # Default resources for the apiCrons CronJobs; apiCrons.<job>.resources wins.
 resources: {}
 efsCleaner:
+  podSecurityContext: {}
   resources: {}
   retention: 1
   # This value is the new convention, and has priority.

@@ -1,0 +1,56 @@
+Subject: Support pod security contexts for the OpenReplay EFS jobs
+
+diff --git a/charts/openreplay/charts/utilities/templates/efs-cron.yaml b/charts/openreplay/charts/utilities/templates/efs-cron.yaml
+index abf6a26..013ef7a 100644
+--- a/charts/openreplay/charts/utilities/templates/efs-cron.yaml
++++ b/charts/openreplay/charts/utilities/templates/efs-cron.yaml
+@@ -25,6 +25,10 @@ spec:
+           {{- end }}
+         spec:
+           restartPolicy: Never
++          {{- with .Values.efsCleaner.podSecurityContext }}
++          securityContext:
++            {{- toYaml . | nindent 12 }}
++          {{- end }}
+           {{- with .Values.nodeSelector }}
+           nodeSelector:
+             {{- toYaml . | nindent 12 }}
+diff --git a/charts/openreplay/charts/utilities/values.yaml b/charts/openreplay/charts/utilities/values.yaml
+index 90899dc..e9f47eb 100644
+--- a/charts/openreplay/charts/utilities/values.yaml
++++ b/charts/openreplay/charts/utilities/values.yaml
+@@ -9,6 +9,7 @@ env: {}
+ # Default resources for the apiCrons CronJobs; apiCrons.<job>.resources wins.
+ resources: {}
+ efsCleaner:
++  podSecurityContext: {}
+   resources: {}
+   retention: 1
+   # This value is the new convention, and has priority.
+diff --git a/charts/openreplay/templates/job.yaml b/charts/openreplay/templates/job.yaml
+index b6fd3ef..384dae0 100644
+--- a/charts/openreplay/templates/job.yaml
++++ b/charts/openreplay/templates/job.yaml
+@@ -58,6 +58,10 @@ spec:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
+     spec:
++      {{- with .Values.migrationJob.podSecurityContext }}
++      securityContext:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/values.yaml b/charts/openreplay/values.yaml
+index 598b666..def6216 100644
+--- a/charts/openreplay/values.yaml
++++ b/charts/openreplay/values.yaml
+@@ -1,6 +1,7 @@
+ migrationJob:
+   podAnnotations:
+     linkerd.io/inject: disabled
++  podSecurityContext: {}
+   # Applied to every container of the databases-migrate Job (needed when the
+   # namespace has a ResourceQuota on requests/limits).
+   resources: {}
