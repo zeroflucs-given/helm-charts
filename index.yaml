@@ -177,6 +177,21 @@ entries:
   openreplay:
   - apiVersion: v2
     appVersion: v1.28.0
+    created: "2026-12-09T11:48:44.688417234Z"
+    dependencies:
+    - condition: ingress-nginx.enabled
+      name: ingress-nginx
+      repository: file://charts/ingress-nginx
+      version: 2.4.1
+    description: A Helm chart for Kubernetes
+    digest: 18799cf79a136fbde647c899b3fbd14d259a71d4f01bba8ed0ec7288319c392d
+    name: openreplay
+    type: application
+    urls:
+    - https://github.com/zeroflucs-given/helm-charts/releases/download/openreplay-0.2.6/openreplay-0.2.6.tgz
+    version: 0.2.6
+  - apiVersion: v2
+    appVersion: v1.28.0
     created: "2026-12-06T15:18:54.684400266Z"
     description: A Helm chart for Kubernetes
     digest: 68cb426188d7be7cae476e9ee19b7ba9e2ea9dc31cce3e6236ab684fca20cf20
@@ -610,4 +625,4 @@ entries:
     urls:
     - https://github.com/zeroflucs-given/helm-charts/releases/download/superset-operator-26.3.0/superset-operator-26.3.0.tgz
     version: 26.3.0
-generated: "2026-12-06T15:18:54.684459268Z"
+generated: "2026-12-09T11:48:44.688472227Z"
