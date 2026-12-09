@@ -15,7 +15,7 @@ type: application
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 0.2.5
+version: 0.2.6
 
 # This is the version number of the application being deployed. This version number should be
 # incremented each time you make changes to the application. Versions are not expected to
@@ -24,3 +24,8 @@ version: 0.2.5
 # Ref: https://github.com/helm/helm/issues/7858#issuecomment-608114589
 AppVersion: "v1.28.0"
 
+dependencies:
+  - name: ingress-nginx
+    version: 2.4.1
+    repository: "file://charts/ingress-nginx"
+    condition: ingress-nginx.enabled

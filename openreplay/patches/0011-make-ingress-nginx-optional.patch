@@ -1,0 +1,15 @@
+Subject: Make the bundled ingress-nginx optional with ingress-nginx.enabled
+
+diff --git a/charts/openreplay/Chart.yaml b/charts/openreplay/Chart.yaml
+index 7425867..761b29c 100644
+--- a/charts/openreplay/Chart.yaml
++++ b/charts/openreplay/Chart.yaml
+@@ -24,3 +24,8 @@ version: 0.2.5
+ # Ref: https://github.com/helm/helm/issues/7858#issuecomment-608114589
+ AppVersion: "v1.28.0"
+ 
++dependencies:
++  - name: ingress-nginx
++    version: 2.4.1
++    repository: "file://charts/ingress-nginx"
++    condition: ingress-nginx.enabled
