@@ -1,0 +1,418 @@
+Subject: Support deployment strategy and topology spread constraints on every OpenReplay service
+
+diff --git a/charts/openreplay/charts/alerts/templates/deployment.yaml b/charts/openreplay/charts/alerts/templates/deployment.yaml
+index 195c1af..27f9945 100644
+--- a/charts/openreplay/charts/alerts/templates/deployment.yaml
++++ b/charts/openreplay/charts/alerts/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "alerts.selectorLabels" . | nindent 6 }}
+@@ -116,6 +120,10 @@ spec:
+       volumes:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/api/templates/deployment.yaml b/charts/openreplay/charts/api/templates/deployment.yaml
+index 518dba0..e67ed69 100644
+--- a/charts/openreplay/charts/api/templates/deployment.yaml
++++ b/charts/openreplay/charts/api/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "api.selectorLabels" . | nindent 6 }}
+@@ -145,6 +149,10 @@ spec:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 6 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/assets/templates/deployment.yaml b/charts/openreplay/charts/assets/templates/deployment.yaml
+index 92fcdbc..4cb9ff3 100644
+--- a/charts/openreplay/charts/assets/templates/deployment.yaml
++++ b/charts/openreplay/charts/assets/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "assets.selectorLabels" . | nindent 6 }}
+@@ -93,6 +97,10 @@ spec:
+       {{- with .Values.persistence.volumes  }}
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/assist/templates/deployment.yaml b/charts/openreplay/charts/assist/templates/deployment.yaml
+index 67ef532..b680f85 100644
+--- a/charts/openreplay/charts/assist/templates/deployment.yaml
++++ b/charts/openreplay/charts/assist/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "assist.selectorLabels" . | nindent 6 }}
+@@ -83,6 +87,10 @@ spec:
+       volumes:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/canvases/templates/deployment.yaml b/charts/openreplay/charts/canvases/templates/deployment.yaml
+index 105b934..34f7a15 100644
+--- a/charts/openreplay/charts/canvases/templates/deployment.yaml
++++ b/charts/openreplay/charts/canvases/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "canvases.selectorLabels" . | nindent 6 }}
+@@ -109,6 +113,10 @@ spec:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 6 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/chalice/templates/deployment.yaml b/charts/openreplay/charts/chalice/templates/deployment.yaml
+index 65a4eed..ab38f84 100644
+--- a/charts/openreplay/charts/chalice/templates/deployment.yaml
++++ b/charts/openreplay/charts/chalice/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "chalice.selectorLabels" . | nindent 6 }}
+@@ -191,6 +195,10 @@ spec:
+         {{- toYaml . | nindent 6 }}
+       {{- end }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/connector/templates/deployment.yaml b/charts/openreplay/charts/connector/templates/deployment.yaml
+index b1f54a9..47ea116 100644
+--- a/charts/openreplay/charts/connector/templates/deployment.yaml
++++ b/charts/openreplay/charts/connector/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "connector.selectorLabels" . | nindent 6 }}
+@@ -74,6 +78,10 @@ spec:
+             {{- include "openreplay.secretEnv" (dict "ctx" .) | nindent 12}}
+           resources:
+             {{- toYaml .Values.resources | nindent 12 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/db/templates/deployment.yaml b/charts/openreplay/charts/db/templates/deployment.yaml
+index 8209718..53e0034 100644
+--- a/charts/openreplay/charts/db/templates/deployment.yaml
++++ b/charts/openreplay/charts/db/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "db.selectorLabels" . | nindent 6 }}
+@@ -86,6 +90,10 @@ spec:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 8 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/ender/templates/deployment.yaml b/charts/openreplay/charts/ender/templates/deployment.yaml
+index 6a24732..2acb29e 100644
+--- a/charts/openreplay/charts/ender/templates/deployment.yaml
++++ b/charts/openreplay/charts/ender/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "ender.selectorLabels" . | nindent 6 }}
+@@ -77,6 +81,10 @@ spec:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 8 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/frontend/templates/deployment.yaml b/charts/openreplay/charts/frontend/templates/deployment.yaml
+index 2d104f3..28e3bf8 100644
+--- a/charts/openreplay/charts/frontend/templates/deployment.yaml
++++ b/charts/openreplay/charts/frontend/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "frontend.selectorLabels" . | nindent 6 }}
+@@ -63,6 +67,10 @@ spec:
+           {{- end }}
+           resources:
+             {{- toYaml .Values.resources | nindent 12 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/http/templates/deployment.yaml b/charts/openreplay/charts/http/templates/deployment.yaml
+index bb38052..999942c 100644
+--- a/charts/openreplay/charts/http/templates/deployment.yaml
++++ b/charts/openreplay/charts/http/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "http.selectorLabels" . | nindent 6 }}
+@@ -99,6 +103,10 @@ spec:
+       {{- with .Values.persistence.volumes  }}
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/images/templates/deployment.yaml b/charts/openreplay/charts/images/templates/deployment.yaml
+index 7c7e36c..4ed0cf8 100644
+--- a/charts/openreplay/charts/images/templates/deployment.yaml
++++ b/charts/openreplay/charts/images/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "images.selectorLabels" . | nindent 6 }}
+@@ -109,6 +113,10 @@ spec:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 6 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/sink/templates/deployment.yaml b/charts/openreplay/charts/sink/templates/deployment.yaml
+index 4bcd1f2..de6b187 100644
+--- a/charts/openreplay/charts/sink/templates/deployment.yaml
++++ b/charts/openreplay/charts/sink/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "sink.selectorLabels" . | nindent 6 }}
+@@ -104,6 +108,10 @@ spec:
+         {{- toYaml . | nindent 8 }}
+       {{- end }}
+       {{- end }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/sourcemapreader/templates/deployment.yaml b/charts/openreplay/charts/sourcemapreader/templates/deployment.yaml
+index 16dffd1..ef6ef38 100644
+--- a/charts/openreplay/charts/sourcemapreader/templates/deployment.yaml
++++ b/charts/openreplay/charts/sourcemapreader/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "sourcemapreader.selectorLabels" . | nindent 6 }}
+@@ -76,6 +80,10 @@ spec:
+             {{- end }}
+           resources:
+             {{- toYaml .Values.resources | nindent 12 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/spot/templates/deployment.yaml b/charts/openreplay/charts/spot/templates/deployment.yaml
+index fabd88b..9c85bc3 100644
+--- a/charts/openreplay/charts/spot/templates/deployment.yaml
++++ b/charts/openreplay/charts/spot/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "spot.selectorLabels" . | nindent 6 }}
+@@ -112,6 +116,10 @@ spec:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 6 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
+diff --git a/charts/openreplay/charts/storage/templates/deployment.yaml b/charts/openreplay/charts/storage/templates/deployment.yaml
+index ebd5c7f..226b759 100644
+--- a/charts/openreplay/charts/storage/templates/deployment.yaml
++++ b/charts/openreplay/charts/storage/templates/deployment.yaml
+@@ -9,6 +9,10 @@ spec:
+   {{- if not .Values.autoscaling.enabled }}
+   replicas: {{ .Values.replicaCount }}
+   {{- end }}
++  {{- with .Values.strategy }}
++  strategy:
++    {{- toYaml . | nindent 4 }}
++  {{- end }}
+   selector:
+     matchLabels:
+       {{- include "storage.selectorLabels" . | nindent 6 }}
+@@ -101,6 +105,10 @@ spec:
+           claimName: "{{ tpl .Values.pvc.name . }}"
+       {{- end }}
+       {{- include "openreplay.volume.redis_ca_certificate" .Values.global.redis | nindent 6 }}
++      {{- with .Values.topologySpreadConstraints }}
++      topologySpreadConstraints:
++        {{- toYaml . | nindent 8 }}
++      {{- end }}
+       {{- with .Values.nodeSelector }}
+       nodeSelector:
+         {{- toYaml . | nindent 8 }}
